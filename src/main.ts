@@ -2,7 +2,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import './index.css';
 
-import App from './App.vue';
+import App from './components/HouseholdMain.vue';
 
 import './assets/main.css';
 
