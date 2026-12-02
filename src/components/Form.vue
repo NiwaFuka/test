@@ -17,8 +17,8 @@
 <template>
   <div>
     <span>{{ formMessage }}</span>
-    <form class="border border-gray-400 rounded-sm">
-      <input type="text" class="textline" />
+    <form class="rounded-sm">
+      <input type="text" class="border border-gray-500 w-1/2" />
     </form>
   </div>
 </template>
