@@ -100,7 +100,7 @@
   <div>
     <span>{{ tableMessage }}</span>
     <div>
-      <table class="w-full">
+      <table class="w-full border-collapse">
         <thead class="bg-gray-200">
           <tr>
             <th class="border">日付</th>
