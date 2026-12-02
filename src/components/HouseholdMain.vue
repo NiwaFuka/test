@@ -18,7 +18,7 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="w-full flex flex-col gap-5">
     <div class="flex bg-indigo-300 pt-2 pl-2">
       <div
         class="px-3 py-1 rounded-t-lg cursor-pointer"
@@ -35,7 +35,7 @@
         一覧
       </div>
     </div>
-    <Form :formMessage="formMsg" v-show="!show" />
-    <Table :tableMessage="tableMessage" v-show="show" />
+    <Form :formMessage="formMsg" v-show="!show" class="m-3" />
+    <Table :tableMessage="tableMessage" v-show="show" class="m-3" />
   </div>
 </template>
