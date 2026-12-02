@@ -3,8 +3,10 @@
   import Form from './Form.vue';
   import Table from './Table.vue';
 
+  const today = new Date();
+
   const formMsg = '入力してください';
-  const tableMessage = '一覧';
+  const tableMessage = '${ today.getMonth()+1}月';
 
   const show = ref(false);
 
@@ -36,6 +38,6 @@
       </div>
     </div>
     <Form :formMessage="formMsg" v-show="!show" class="m-3" />
-    <Table :tableMessage="tableMessage" v-show="show" class="m-3" />
+    <Table :tableMessage="tableMessage" :today="today" v-show="show" class="m-3" />
   </div>
 </template>
