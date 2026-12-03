@@ -1,9 +1,16 @@
-<script lang="ts">
-  import { defineComponent, ref } from 'vue';
+<script setup lang="ts">
+  import { ref } from 'vue';
 
-  // テーブルのデータ型
+  const props = defineProps<{
+    tableMessage: string;
+    today: Date;
+  }>();
+
+  // データ型
   type Data = {
     key: number;
+    year: number;
+    month: number;
     date: number;
     dayName: string;
     expense1: number | null;
@@ -14,12 +21,10 @@
   const getAllday = (year: number, month: number): Date[] => {
     const date = new Date(year, month, 1);
     const dates = [];
-
     while (date.getMonth() == month) {
       dates.push(new Date(date));
       date.setDate(date.getDate() + 1);
     }
-
     return dates;
   };
 
@@ -27,45 +32,29 @@
   const getDayOfWeek = (date: Date): string => {
     const day = date.getDay();
     const weekItems = ['日', '月', '火', '水', '木', '金', '土'];
-
     return weekItems[day];
   };
 
-  export default defineComponent({
-    props: {
-      tableMessage: {
-        type: String,
-        required: true,
-      },
-      today: {
-        type: Date,
-        required: true,
-      },
-    },
-    setup(props) {
-      const day = props.today;
-      const monthList = getAllday(day.getFullYear(), day.getMonth());
+  // 画面処理
+  // 初期表示用の配列作成
+  const day = props.today;
+  const monthList = getAllday(day.getFullYear(), day.getMonth());
 
-      const dates = ref<Data[]>([]);
+  const dates = ref<Data[]>([]);
 
-      for (let i = 0; i < monthList.length; i++) {
-        const dayNameStr = getDayOfWeek(monthList[i]);
-        const data: Data = {
-          key: i,
-          date: monthList[i].getDate(),
-          dayName: dayNameStr,
-          expense1: null,
-          expense2: null,
-        };
-
-        dates.value.push(data);
-      }
-
-      return {
-        dates,
-      };
-    },
-  });
+  for (let i = 0; i < monthList.length; i++) {
+    const dayNameStr = getDayOfWeek(monthList[i]);
+    const data: Data = {
+      key: i,
+      year: monthList[i].getFullYear(),
+      month: monthList[i].getMonth(),
+      date: monthList[i].getDate(),
+      dayName: dayNameStr,
+      expense1: null,
+      expense2: null,
+    };
+    dates.value.push(data);
+  }
 </script>
 
 <template>

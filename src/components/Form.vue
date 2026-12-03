@@ -22,10 +22,12 @@
       },
     },
     setup() {
+      //
       const year = ref('');
       const month = ref('');
       const date = ref('');
-      const expense = ref('');
+      const category = ref('');
+      const input = ref('');
 
       // 日付の選択肢表示
       const dates = computed(() => {
@@ -42,8 +44,9 @@
         year,
         month,
         date,
-        expense,
+        category,
         dates,
+        input,
       };
     },
   });
@@ -53,20 +56,20 @@
   <div>
     <div>
       <select v-model="year">
-        <option disabled value="">年</option>
+        <option value="">年</option>
         <option>2023</option>
       </select>
       <span>/</span>
       <select v-model="month">
-        <option disabled value="">月</option>
+        <option value="">月</option>
         <option v-for="i in 12">{{ i }}</option>
       </select>
       <span>/</span>
       <select v-model="date">
-        <option disabled value="">日</option>
+        <option value="">日</option>
         <option v-for="j in dates" :key="j">{{ j }}</option>
       </select>
-      <select v-model="expense">
+      <select v-model="category">
         <option disabled value="">内訳</option>
         <option>食費</option>
         <option>固定費</option>
@@ -74,7 +77,13 @@
     </div>
     <span>{{ formMessage }}</span>
     <form class="rounded-sm">
-      <input type="text" class="border border-gray-500 w-1/2" />
+      <input
+        type="number"
+        class="h-8 px-1 border border-gray-500 rounded-sm w-1/4"
+        v-model="input"
+        placeholder="費用"
+      />
+      <button class="ml-3 py-1 px-2 bg-black text-white rounded-sm">追加</button>
     </form>
   </div>
 </template>

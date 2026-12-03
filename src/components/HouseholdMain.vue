@@ -5,18 +5,30 @@
 
   const today = new Date();
 
+  type TableData = {
+    key: number;
+    year: number;
+    month: number;
+    date: number;
+    expense1: number | null;
+    expense2: number | null;
+  };
+
+  // 各ページタイトル
   const formMsg = '入力してください';
-  const tableMessage = '${ today.getMonth()+1}月';
+  const tableMessage = `月`;
 
+  // 画面表示切替処理
   const show = ref(false);
-
   const onChangeForm = () => {
     show.value = true;
   };
-
   const onChangeList = () => {
     show.value = false;
   };
+
+  // テーブルの値
+  const expenseList = ref<TableData[]>([]);
 </script>
 
 <template>
