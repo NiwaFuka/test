@@ -3,17 +3,17 @@
   import Form from './Form.vue';
   import Table from './Table.vue';
 
-  const formMsg = '入力してください';
+  const formMessage = '入力してください';
   const tableMessage = '一覧';
 
-  const show = ref(false);
+  const showForm = ref(true);
 
-  const onChangeForm = () => {
-    show.value = true;
+  const onClickChangeForm = () => {
+    showForm.value = true;
   };
 
-  const onChangeList = () => {
-    show.value = false;
+  const onClickChangeList = () => {
+    showForm.value = false;
   };
 </script>
 
@@ -22,20 +22,20 @@
     <div class="flex bg-indigo-300 pt-2 pl-2">
       <div
         class="px-3 py-1 rounded-t-lg cursor-pointer"
-        :class="show ? 'bg-indigo-200' : 'bg-white'"
-        @click="onChangeList"
+        :class="showForm ? 'bg-white' : 'bg-indigo-200'"
+        @click="onClickChangeForm"
       >
         入力フォーム
       </div>
       <div
         class="ml-1 px-3 py-1 rounded-t-lg cursor-pointer"
-        :class="show ? 'bg-white' : 'bg-indigo-200'"
-        @click="onChangeForm"
+        :class="showForm ? 'bg-indigo-200' : 'bg-white'"
+        @click="onClickChangeList"
       >
         一覧
       </div>
     </div>
-    <Form :formMessage="formMsg" v-show="!show" class="m-3" />
-    <Table :tableMessage="tableMessage" v-show="show" class="m-3" />
+    <Form :formMessage="formMessage" v-show="showForm" class="m-3" />
+    <Table :tableMessage="tableMessage" v-show="!showForm" class="m-3" />
   </div>
 </template>
