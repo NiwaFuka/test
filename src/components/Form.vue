@@ -85,7 +85,7 @@
         <option value="2">固定費</option>
       </select>
     </div>
-    <span>{{ formMessage }}</span>
+    <span>{{ props.formMessage }}</span>
     <form class="rounded-sm">
       <input
         type="number"

@@ -13,19 +13,19 @@
   };
 
   // props用
-  const formMsg = '入力してください';
+  const formMessage = '入力してください';
   const date = ref(new Date(2023, 0, 1));
   const tableMessage = computed(() => {
     return `${date.value.getFullYear()}年${date.value.getMonth() + 1}月`;
   });
 
   // 画面表示切替処理
-  const show = ref(false);
-  const onChangeForm = () => {
-    show.value = true;
+  const showForm = ref(true);
+  const onClickChangeForm = () => {
+    showForm.value = true;
   };
-  const onChangeList = () => {
-    show.value = false;
+  const onClickChangeList = () => {
+    showForm.value = false;
   };
 
   // 日付データの受け取り
@@ -45,20 +45,20 @@
     <div class="flex bg-indigo-300 pt-2 pl-2">
       <div
         class="px-3 py-1 rounded-t-lg cursor-pointer"
-        :class="show ? 'bg-indigo-200' : 'bg-white'"
-        @click="onChangeList"
+        :class="showForm ? 'bg-white' : 'bg-indigo-200'"
+        @click="onClickChangeForm"
       >
         入力フォーム
       </div>
       <div
         class="ml-1 px-3 py-1 rounded-t-lg cursor-pointer"
-        :class="show ? 'bg-white' : 'bg-indigo-200'"
-        @click="onChangeForm"
+        :class="showForm ? 'bg-indigo-200' : 'bg-white'"
+        @click="onClickChangeList"
       >
         一覧
       </div>
     </div>
-    <Form :formMessage="formMsg" v-show="!show" class="m-3" @set-date="receiveDate" />
-    <Table :tableMessage="tableMessage" :day="date" v-show="show" class="m-3" />
+    <Form :formMessage="formMessage" v-show="showForm" class="m-3" @set-date="receiveDate" />
+    <Table :tableMessage="tableMessage" :day="date" v-show="!showForm" class="m-3" />
   </div>
 </template>
