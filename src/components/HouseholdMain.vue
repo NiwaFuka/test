@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import Form from './Form.vue';
   import Table from './Table.vue';
-
-  const today = new Date();
 
   type TableData = {
     key: number;
@@ -14,9 +12,12 @@
     expense2: number | null;
   };
 
-  // 各ページタイトル
+  // props用
   const formMsg = '入力してください';
-  const tableMessage = `月`;
+  const date = ref(new Date(2023, 0, 1));
+  const tableMessage = computed(() => {
+    return `${date.value.getFullYear()}年${date.value.getMonth() + 1}月`;
+  });
 
   // 画面表示切替処理
   const show = ref(false);
@@ -25,6 +26,14 @@
   };
   const onChangeList = () => {
     show.value = false;
+  };
+
+  // 日付データの受け取り
+  const receiveDate = (data: { year: number; month: number; date: number; category: number; input: number }) => {
+    // 未選択（0）がある場合は更新しない
+    if (!data.year || !data.month || !data.date) return;
+    // Date を直接書き換えず、新しいインスタンスを代入してリアクティブに検知させる
+    date.value = new Date(data.year, data.month - 1, data.date);
   };
 
   // テーブルの値
@@ -49,7 +58,7 @@
         一覧
       </div>
     </div>
-    <Form :formMessage="formMsg" v-show="!show" class="m-3" />
-    <Table :tableMessage="tableMessage" :today="today" v-show="show" class="m-3" />
+    <Form :formMessage="formMsg" v-show="!show" class="m-3" @set-date="receiveDate" />
+    <Table :tableMessage="tableMessage" :day="date" v-show="show" class="m-3" />
   </div>
 </template>

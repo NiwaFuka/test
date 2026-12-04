@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed } from 'vue';
 
   const props = defineProps<{
     tableMessage: string;
-    today: Date;
+    day: Date;
   }>();
 
   // データ型
@@ -36,30 +36,23 @@
   };
 
   // 画面処理
-  // 初期表示用の配列作成
-  const day = props.today;
-  const monthList = getAllday(day.getFullYear(), day.getMonth());
-
-  const dates = ref<Data[]>([]);
-
-  for (let i = 0; i < monthList.length; i++) {
-    const dayNameStr = getDayOfWeek(monthList[i]);
-    const data: Data = {
+  // props.day に追従して表示用の配列を作成
+  const dates = computed<Data[]>(() =>
+    getAllday(props.day.getFullYear(), props.day.getMonth()).map((d, i) => ({
       key: i,
-      year: monthList[i].getFullYear(),
-      month: monthList[i].getMonth(),
-      date: monthList[i].getDate(),
-      dayName: dayNameStr,
+      year: d.getFullYear(),
+      month: d.getMonth(),
+      date: d.getDate(),
+      dayName: getDayOfWeek(d),
       expense1: null,
       expense2: null,
-    };
-    dates.value.push(data);
-  }
+    }))
+  );
 </script>
 
 <template>
   <div>
-    <span class="font-semibold">{{ tableMessage }}</span>
+    <span class="font-semibold text-lg">{{ props.tableMessage }}</span>
     <div>
       <table class="w-full border-collapse">
         <thead class="bg-gray-200">
