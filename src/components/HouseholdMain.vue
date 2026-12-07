@@ -2,19 +2,14 @@
   import { computed, ref } from 'vue';
   import Form from './Form.vue';
   import Table from './Table.vue';
+  import type { Data } from '../Data';
 
-  type TableData = {
-    key: number;
-    year: number;
-    month: number;
-    date: number;
-    expense1: number | null;
-    expense2: number | null;
-  };
+  // コンポーネント間受け渡し変数
+  const date = ref(new Date(2023, 0, 1));
+  const tableData = ref<Data[]>([]);
 
   // props用
   const formMessage = '入力してください';
-  const date = ref(new Date(2023, 0, 1));
   const tableMessage = computed(() => {
     return `${date.value.getFullYear()}年${date.value.getMonth() + 1}月`;
   });
@@ -29,15 +24,40 @@
   };
 
   // 日付データの受け取り
-  const receiveDate = (data: { year: number; month: number; date: number; category: number; input: number }) => {
-    // 未選択（0）がある場合は更新しない
-    if (!data.year || !data.month || !data.date) return;
-    // Date を直接書き換えず、新しいインスタンスを代入してリアクティブに検知させる
-    date.value = new Date(data.year, data.month - 1, data.date);
-  };
+  type InputData = { year: number; month: number; date: number; category: number; input: number };
 
-  // テーブルの値
-  const expenseList = ref<TableData[]>([]);
+  // カテゴリに対応する費用項目
+  const expenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
+
+  const findRow = ({ year, month, date }: InputData) =>
+    tableData.value.find((item) => item.year === year && item.month === month - 1 && item.date === date);
+
+  // 未選択（0）がないか
+  const isSelected = ({ year, month, date }: InputData) => [year, month, date].every(Boolean);
+
+  const receiveInput = (inputData: InputData) => {
+    if (!isSelected(inputData)) return;
+
+    date.value = new Date(inputData.year, inputData.month - 1, inputData.date);
+
+    const key = expenseKey(inputData.category);
+    const row = findRow(inputData);
+
+    if (row) {
+      // 既存データ更新
+      row[key] = inputData.input;
+    } else {
+      // 新規データ登録
+      tableData.value.push({
+        year: inputData.year,
+        month: inputData.month - 1,
+        date: inputData.date,
+        expense1: null,
+        expense2: null,
+        [key]: inputData.input,
+      });
+    }
+  };
 </script>
 
 <template>
@@ -58,7 +78,7 @@
         一覧
       </div>
     </div>
-    <Form :formMessage="formMessage" v-show="showForm" class="m-3" @set-date="receiveDate" />
-    <Table :tableMessage="tableMessage" :day="date" v-show="!showForm" class="m-3" />
+    <Form :formMessage="formMessage" v-show="showForm" class="m-3" @set-input="receiveInput" />
+    <Table :tableMessage="tableMessage" :date="date" :data="tableData" v-show="!showForm" class="m-3" />
   </div>
 </template>

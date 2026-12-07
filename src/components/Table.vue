@@ -1,21 +1,12 @@
 <script setup lang="ts">
   import { computed } from 'vue';
+  import type { Data } from '../Data';
 
   const props = defineProps<{
     tableMessage: string;
-    day: Date;
+    date: Date;
+    data: Data[];
   }>();
-
-  // データ型
-  type Data = {
-    key: number;
-    year: number;
-    month: number;
-    date: number;
-    dayName: string;
-    expense1: number | null;
-    expense2: number | null;
-  };
 
   // 一か月の日付取得メソッド
   const getAllday = (year: number, month: number): Date[] => {
@@ -37,16 +28,34 @@
 
   // 画面処理
   // props.day に追従して表示用の配列を作成
-  const dates = computed<Data[]>(() =>
-    getAllday(props.day.getFullYear(), props.day.getMonth()).map((d, i) => ({
-      key: i,
-      year: d.getFullYear(),
-      month: d.getMonth(),
-      date: d.getDate(),
-      dayName: getDayOfWeek(d),
-      expense1: null,
-      expense2: null,
-    }))
+  const dates = computed(() =>
+    getAllday(props.date.getFullYear(), props.date.getMonth()).map((d, i) => {
+      const row = props.data.find(
+        (item) => item.year === d.getFullYear() && item.month === d.getMonth() && item.date === d.getDate()
+      );
+
+      if (row) {
+        return {
+          key: i,
+          year: d.getFullYear(),
+          month: d.getMonth(),
+          date: d.getDate(),
+          dayName: getDayOfWeek(d),
+          expense1: row.expense1,
+          expense2: row.expense2,
+        };
+      } else {
+        return {
+          key: i,
+          year: d.getFullYear(),
+          month: d.getMonth(),
+          date: d.getDate(),
+          dayName: getDayOfWeek(d),
+          expense1: null,
+          expense2: null,
+        };
+      }
+    })
   );
 </script>
 
