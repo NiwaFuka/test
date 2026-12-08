@@ -13,20 +13,19 @@
     category: 0,
     input: 0,
   });
-
   type FormData = typeof form.value;
 
   // 日付の選択肢表示
-  const dates = computed(() => {
-    if (!form.value.year || !form.value.month) return [];
+  const dates = computed(({ year, month }: FormData) => {
+    // 年月未入力チェック
+    if (!year || !month) return [];
 
-    const dateCount = new Date(form.value.year, form.value.month, 0).getDate();
+    // 日付配列取得
+    const dateCount = new Date(year, month, 0).getDate();
     const list = [];
-
     for (let i = 0; i < dateCount; i++) {
       list.push(i + 1);
     }
-
     return list;
   });
 
@@ -35,12 +34,12 @@
     if (!list.includes(form.value.date)) form.value.date = 0;
   });
 
-  // 親コンポーネントへの出力（日付）
+  // 親コンポーネントへの入力値出力メソッド
   const emit = defineEmits<{
     (event: 'setInput', data: FormData): void;
   }>();
 
-  // ボタン押下処理
+  // ボタン押下イベントハンドラー
   const submit = () => {
     emit('setInput', { ...form.value });
     alert('追加しました。');

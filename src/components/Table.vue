@@ -26,42 +26,47 @@
     return weekItems[day];
   };
 
-  // 画面処理
-  // props.day に追従して表示用の配列を作成
+  // 画面処理（propsの更新に連動）
   const dates = computed(() =>
-    getAllday(props.date.getFullYear(), props.date.getMonth()).map((d, i) => {
+    getAllday(props.date.getFullYear(), props.date.getMonth()).map((list, i) => {
       const row = props.data.find(
-        (item) => item.year === d.getFullYear() && item.month === d.getMonth() && item.date === d.getDate()
+        (item) => item.year === list.getFullYear() && item.month === list.getMonth() && item.date === list.getDate()
       );
 
       if (row) {
         return {
           key: i,
-          year: d.getFullYear(),
-          month: d.getMonth(),
-          date: d.getDate(),
-          dayName: getDayOfWeek(d),
+          year: list.getFullYear(),
+          month: list.getMonth(),
+          date: list.getDate(),
+          dayName: getDayOfWeek(list),
           expense1: row.expense1,
           expense2: row.expense2,
         };
       } else {
         return {
           key: i,
-          year: d.getFullYear(),
-          month: d.getMonth(),
-          date: d.getDate(),
-          dayName: getDayOfWeek(d),
+          year: list.getFullYear(),
+          month: list.getMonth(),
+          date: list.getDate(),
+          dayName: getDayOfWeek(list),
           expense1: null,
           expense2: null,
         };
       }
     })
   );
+
+  // const emit = defineEmits<{
+  //   (event: 'setDate', data: ):void
+  // }>();
+
+  // const onClickDate = () => {};
 </script>
 
 <template>
   <div>
-    <span class="font-semibold text-lg">{{ props.tableMessage }}</span>
+    <span class="font-semibold text-lg">{{ tableMessage }}</span>
     <div>
       <table class="w-full border-collapse">
         <thead class="bg-gray-200">
@@ -78,7 +83,9 @@
             :key="i.key"
             :class="{ 'bg-red-100': i.dayName == '日', 'bg-blue-100': i.dayName == '土' }"
           >
-            <td class="border">{{ i.date }}</td>
+            <td class="border">
+              <button class="text-blue-800 underline">{{ i.date }}</button>
+            </td>
             <td class="border">{{ i.dayName }}</td>
             <td class="border">{{ i.expense1 }}</td>
             <td class="border">{{ i.expense2 }}</td>

@@ -4,18 +4,20 @@
   import Table from './Table.vue';
   import type { Data } from '../Data';
 
+  // props用変数
   // コンポーネント間受け渡し変数
   const date = ref(new Date(2023, 0, 1));
   const tableData = ref<Data[]>([]);
-
-  // props用
+  // ページタイトル用変数
   const formMessage = '入力してください';
   const tableMessage = computed(() => {
     return `${date.value.getFullYear()}年${date.value.getMonth() + 1}月`;
   });
 
   // 画面表示切替処理
+  // 切替フラグ
   const showForm = ref(true);
+  // 切替イベントハンドラー
   const onClickChangeForm = () => {
     showForm.value = true;
   };
@@ -23,18 +25,18 @@
     showForm.value = false;
   };
 
-  // 日付データの受け取り
+  // Form入力データ型
   type InputData = { year: number; month: number; date: number; category: number; input: number };
 
-  // カテゴリに対応する費用項目
-  const expenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
-
+  // Formの結果受け取り処理
+  // 入力年月日の未選択チェックメソッド
+  const isSelected = ({ year, month, date }: InputData) => [year, month, date].every(Boolean);
+  // 既存データ検索メソッド
   const findRow = ({ year, month, date }: InputData) =>
     tableData.value.find((item) => item.year === year && item.month === month - 1 && item.date === date);
-
-  // 未選択（0）がないか
-  const isSelected = ({ year, month, date }: InputData) => [year, month, date].every(Boolean);
-
+  // 入力カテゴリ特定メソッド
+  const expenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
+  // 入力値受け取りイベントハンドラー
   const receiveInput = (inputData: InputData) => {
     if (!isSelected(inputData)) return;
 
