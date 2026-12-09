@@ -8,6 +8,17 @@
     data: Data[];
   }>();
 
+  // 表示行データ型
+  type rowData = {
+    key: number;
+    year: number;
+    month: number;
+    date: number;
+    dayName: string;
+    expense1: number | null;
+    expense2: number | null;
+  };
+
   // 一か月の日付取得メソッド
   const getAllday = (year: number, month: number): Date[] => {
     const date = new Date(year, month, 1);
@@ -57,11 +68,21 @@
     })
   );
 
-  // const emit = defineEmits<{
-  //   (event: 'setDate', data: ):void
-  // }>();
+  // 親コンポーネントへの出力メソッド
+  const emit = defineEmits<{
+    (event: 'setDate', row: Data): void;
+  }>();
 
-  // const onClickDate = () => {};
+  const onClickDate = (row: rowData) => {
+    const emitData: Data = {
+      year: row.year,
+      month: row.month,
+      date: row.date,
+      expense1: row.expense1,
+      expense2: row.expense2,
+    };
+    emit('setDate', emitData);
+  };
 </script>
 
 <template>
@@ -84,7 +105,7 @@
             :class="{ 'bg-red-100': i.dayName == '日', 'bg-blue-100': i.dayName == '土' }"
           >
             <td class="border">
-              <button class="text-blue-800 underline">{{ i.date }}</button>
+              <button class="text-blue-800 underline" @click.prevent="onClickDate(i)">{{ i.date }}</button>
             </td>
             <td class="border">{{ i.dayName }}</td>
             <td class="border">{{ i.expense1 }}</td>
