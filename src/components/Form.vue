@@ -1,25 +1,26 @@
 <script setup lang="ts">
-  import type { Data } from '@/Data';
-  import { ref, computed, watch } from 'vue';
+  import { reactive, computed, watch } from 'vue';
+  import type { Data } from '@/types/Data';
+  import type { InputData } from '@/types/InputData';
 
   const props = defineProps<{
     formMessage: string;
-    defaultValue: Data;
+    tableValue: Data;
+  }>();
+
+  const emit = defineEmits<{
+    // 選択された日付
+    (event: 'setDate', date: InputData): void;
+    // 入力費用
+    (event: 'setInput', data: InputData): void;
   }>();
 
   // 入力用リアクティブ変数
-  const inputValue = ref({
-    year: 0,
-    month: 0,
-    date: 0,
-    category: 0,
-    input: 0,
-  });
-  type FormData = typeof inputValue.value;
+  const inputValue = reactive<InputData>({ year: 0, month: 0, date: 0, category: 0, input: 0 });
 
-  // 日付の選択肢表示
+  // 日付の選択肢表示（年月の選択に連動）
   const dates = computed(() => {
-    const { year, month } = inputValue.value;
+    const { year, month } = inputValue;
     // 年月未入力チェック
     if (!year || !month) return [];
 
@@ -32,50 +33,51 @@
     return list;
   });
 
-  // 親から渡された初期値が変わったら入力欄に反映する
+  // 内訳・費用の初期化
+  const resetDetail = () => {
+    inputValue.category = 0;
+    inputValue.input = 0;
+  };
+
+  // propsのtableValueが変わったら入力欄に反映する
   watch(
-    () => props.defaultValue,
+    () => props.tableValue,
     (v) => {
-      inputValue.value.year = v.year;
-      inputValue.value.month = v.month + 1;
-      inputValue.value.date = v.date;
-      inputValue.value.category = 0;
-      inputValue.value.input = 0;
-    }
-  );
-  // 日付の選択が変わったら内訳・費用を初期化
-  watch(
-    () => [inputValue.value.year, inputValue.value.month, inputValue.value.date],
-    () => {
-      inputValue.value.category = 0;
-      inputValue.value.input = 0;
+      inputValue.year = v.year;
+      inputValue.month = v.month + 1;
+      inputValue.date = v.date;
+      resetDetail();
     }
   );
 
-  // カテゴリ選択が変わったら、クリックした日と同じ日付の場合のみ現在の費用を表示
-  const isSameDay = (f: FormData, d: Data) => f.year === d.year && f.month === d.month + 1 && f.date === d.date;
-  const expenseOf = (d: Data, c: number) => (c === 1 ? d.expense1 : c === 2 ? d.expense2 : 0) || 0;
-  watch(
-    () => inputValue.value.category,
-    (c) => {
-      const d = props.defaultValue;
-      inputValue.value.input = isSameDay(inputValue.value, d) ? expenseOf(d, c) : 0;
-    }
-  );
-
-  // 月を変えたとき、選択済みの日が範囲外なら選び直しにする
+  // 月の選択変更 -> 選択済みの日が範囲外なら選び直しにする
   watch(dates, (list) => {
-    if (!list.includes(inputValue.value.date)) inputValue.value.date = 0;
+    if (!list.includes(inputValue.date)) inputValue.date = 0;
   });
 
-  // 親コンポーネントへの入力値出力メソッド
-  const emit = defineEmits<{
-    (event: 'setInput', data: FormData): void;
-  }>();
+  // 日付の選択変更 -> 内訳・費用を初期化
+  watch(
+    () => [inputValue.year, inputValue.month, inputValue.date],
+    () => {
+      resetDetail();
+      emit('setDate', { ...inputValue });
+    }
+  );
+
+  // カテゴリ選択 -> 現在の費用を表示
+  const expenseCategory = (tableValue: Data, category: number) =>
+    (category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0) || 0;
+  watch(
+    () => inputValue.category,
+    (category) => {
+      const value = props.tableValue;
+      inputValue.input = expenseCategory(value, category);
+    }
+  );
 
   // ボタン押下イベントハンドラー
   const submit = () => {
-    emit('setInput', { ...inputValue.value });
+    emit('setInput', { ...inputValue });
   };
 </script>
 

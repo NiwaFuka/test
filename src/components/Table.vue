@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { computed } from 'vue';
-  import type { Data } from '../Data';
+  import type { Data } from '../types/Data';
 
   const props = defineProps<{
     tableMessage: string;
@@ -9,21 +9,13 @@
   }>();
 
   // 表示行データ型
-  type rowData = {
-    key: number;
-    year: number;
-    month: number;
-    date: number;
-    dayName: string;
-    expense1: number | null;
-    expense2: number | null;
-  };
+  type rowData = Data & { key: number; dayName: string };
 
   // 一か月の日付取得メソッド
   const getAllday = (year: number, month: number): Date[] => {
     const date = new Date(year, month, 1);
     const dates = [];
-    while (date.getMonth() == month) {
+    while (date.getMonth() === month) {
       dates.push(new Date(date));
       date.setDate(date.getDate() + 1);
     }
@@ -44,27 +36,15 @@
         (item) => item.year === list.getFullYear() && item.month === list.getMonth() && item.date === list.getDate()
       );
 
-      if (row) {
-        return {
-          key: i,
-          year: list.getFullYear(),
-          month: list.getMonth(),
-          date: list.getDate(),
-          dayName: getDayOfWeek(list),
-          expense1: row.expense1,
-          expense2: row.expense2,
-        };
-      } else {
-        return {
-          key: i,
-          year: list.getFullYear(),
-          month: list.getMonth(),
-          date: list.getDate(),
-          dayName: getDayOfWeek(list),
-          expense1: null,
-          expense2: null,
-        };
-      }
+      return {
+        key: i,
+        year: list.getFullYear(),
+        month: list.getMonth(),
+        date: list.getDate(),
+        dayName: getDayOfWeek(list),
+        expense1: row?.expense1 ?? null,
+        expense2: row?.expense2 ?? null,
+      };
     })
   );
 
@@ -73,6 +53,7 @@
     (event: 'setDate', row: Data): void;
   }>();
 
+  // 日付クリックイベントハンドラー
   const onClickDate = (row: rowData) => {
     const emitData: Data = {
       year: row.year,

@@ -1,3 +1,4 @@
+// テーブル行データ型
 export type Data = {
   year: number;
   month: number;
