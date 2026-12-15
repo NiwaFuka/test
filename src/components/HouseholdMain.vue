@@ -7,13 +7,13 @@
 
   // props用変数
   // コンポーネント間受け渡し変数
-  const selectDate = ref(new Date(2023, 0, 1));
+  const selectedDate = ref(new Date(2023, 0, 1));
   const tableData = ref<Data[]>([]);
   const tableValue = ref<Data>({ year: 0, month: 0, date: 0, expense1: 0, expense2: 0 });
   // ページメッセージ用変数
   const formMessage = '入力してください';
   const tableMessage = computed(() => {
-    return `${selectDate.value.getFullYear()}年${selectDate.value.getMonth() + 1}月`;
+    return `${selectedDate.value.getFullYear()}年${selectedDate.value.getMonth() + 1}月`;
   });
 
   // 画面表示切替処理
@@ -28,14 +28,14 @@
   };
 
   // 既存データ検索メソッド
-  const findRow = (year: number, month: number, date: number) =>
+  const searchRow = (year: number, month: number, date: number) =>
     tableData.value.find((item) => item.year === year && item.month === month - 1 && item.date === date);
 
   // Formの入力値受け取り処理
   // 入力年月日の未選択チェックメソッド
   const isSelected = ({ year, month, date, category }: InputData) => [year, month, date, category].every(Boolean);
   // 入力カテゴリ特定メソッド
-  const expenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
+  const fetchExpenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
 
   // Form入力値受け取りイベントハンドラー
   const receiveInput = (inputData: InputData) => {
@@ -48,11 +48,11 @@
     }
 
     // 日付プルダウン値保存
-    selectDate.value = new Date(year, month - 1, date);
+    selectedDate.value = new Date(year, month - 1, date);
 
     // 既存データ検索 -> データ登録/更新
-    const row = findRow(inputData.year, inputData.month, inputData.date);
-    const key = expenseKey(category);
+    const row = searchRow(year, month, date);
+    const key = fetchExpenseKey(category);
     if (row) {
       row[key] = input;
     } else {
@@ -61,8 +61,8 @@
         year,
         month: month - 1,
         date,
-        expense1: null,
-        expense2: null,
+        expense1: 0,
+        expense2: 0,
         [key]: input,
       });
     }
@@ -71,7 +71,7 @@
 
   // Formの日付切替イベントハンドラー
   const receiveDate = ({ year, month, date }: InputData) => {
-    const row = findRow(year, month, date);
+    const row = searchRow(year, month, date);
     if (row) {
       tableValue.value = row;
     } else {
@@ -115,7 +115,7 @@
     />
     <Table
       :tableMessage="tableMessage"
-      :date="selectDate"
+      :date="selectedDate"
       :data="tableData"
       v-show="!showForm"
       class="m-3"

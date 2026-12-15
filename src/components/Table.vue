@@ -42,8 +42,8 @@
         month: list.getMonth(),
         date: list.getDate(),
         dayName: getDayOfWeek(list),
-        expense1: row?.expense1 ?? null,
-        expense2: row?.expense2 ?? null,
+        expense1: row?.expense1 ?? 0,
+        expense2: row?.expense2 ?? 0,
       };
     })
   );

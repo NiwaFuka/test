@@ -65,13 +65,14 @@
   );
 
   // カテゴリ選択 -> 現在の費用を表示
-  const expenseCategory = (tableValue: Data, category: number) =>
+  const selectExpenseCategory = (tableValue: Data, category: number) =>
     (category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0) || 0;
+
   watch(
     () => inputValue.category,
     (category) => {
       const value = props.tableValue;
-      inputValue.input = expenseCategory(value, category);
+      inputValue.input = selectExpenseCategory(value, category);
     }
   );
 

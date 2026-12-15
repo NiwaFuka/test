@@ -3,6 +3,6 @@ export type Data = {
   year: number;
   month: number;
   date: number;
-  expense1: number | null;
-  expense2: number | null;
+  expense1: number;
+  expense2: number;
 };
