@@ -42,8 +42,8 @@
         month: list.getMonth(),
         date: list.getDate(),
         dayName: getDayOfWeek(list),
-        expense1: row?.expense1 ?? 0,
-        expense2: row?.expense2 ?? 0,
+        foodExpenses: row?.foodExpenses ?? 0,
+        fixedExpenses: row?.fixedExpenses ?? 0,
       };
     })
   );
@@ -59,8 +59,8 @@
       year: row.year,
       month: row.month,
       date: row.date,
-      expense1: row.expense1,
-      expense2: row.expense2,
+      foodExpenses: row.foodExpenses,
+      fixedExpenses: row.fixedExpenses,
     };
     emit('setDate', emitData);
   };
@@ -89,8 +89,8 @@
               <button class="text-blue-800 underline" @click.prevent="onClickDate(i)">{{ i.date }}</button>
             </td>
             <td class="border">{{ i.dayName }}</td>
-            <td class="border">{{ i.expense1 }}</td>
-            <td class="border">{{ i.expense2 }}</td>
+            <td class="border">{{ i.foodExpenses }}</td>
+            <td class="border">{{ i.fixedExpenses }}</td>
           </tr>
         </tbody>
       </table>

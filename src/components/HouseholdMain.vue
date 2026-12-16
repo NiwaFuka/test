@@ -9,7 +9,7 @@
   // コンポーネント間受け渡し変数
   const selectedDate = ref(new Date(2023, 0, 1));
   const tableData = ref<Data[]>([]);
-  const tableValue = ref<Data>({ year: 0, month: 0, date: 0, expense1: 0, expense2: 0 });
+  const tableValue = ref<Data>({ year: 0, month: 0, date: 0, foodExpenses: 0, fixedExpenses: 0 });
   // ページメッセージ用変数
   const formMessage = '入力してください';
   const tableMessage = computed(() => {
@@ -35,7 +35,7 @@
   // 入力年月日の未選択チェックメソッド
   const isSelected = ({ year, month, date, category }: InputData) => [year, month, date, category].every(Boolean);
   // 入力カテゴリ特定メソッド
-  const fetchExpenseKey = (category: number) => (category === 1 ? 'expense1' : 'expense2');
+  const fetchExpenseKey = (category: number) => (category === 1 ? 'foodExpenses' : 'fixedExpenses');
 
   // Form入力値受け取りイベントハンドラー
   const receiveInput = (inputData: InputData) => {
@@ -61,8 +61,8 @@
         year,
         month: month - 1,
         date,
-        expense1: 0,
-        expense2: 0,
+        foodExpenses: 0,
+        fixedExpenses: 0,
         [key]: input,
       });
     }
@@ -75,8 +75,8 @@
     if (row) {
       tableValue.value = row;
     } else {
-      tableValue.value.expense1 = 0;
-      tableValue.value.expense2 = 0;
+      tableValue.value.foodExpenses = 0;
+      tableValue.value.fixedExpenses = 0;
     }
   };
 

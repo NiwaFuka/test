@@ -66,7 +66,7 @@
 
   // カテゴリ選択 -> 現在の費用を表示
   const selectExpenseCategory = (tableValue: Data, category: number) =>
-    (category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0) || 0;
+    (category === 1 ? tableValue.foodExpenses : category === 2 ? tableValue.fixedExpenses : 0) || 0;
 
   watch(
     () => inputValue.category,
