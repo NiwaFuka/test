@@ -2,28 +2,22 @@
   import { reactive, computed, watch } from 'vue';
   import type { Data } from '@/types/Data';
   import type { InputData } from '@/types/InputData';
+  import { useTableStore } from '@/stores/table';
+  import { useInputStore } from '@/stores/date';
+
+  const tableStore = useTableStore();
+  const inputStore = useInputStore();
 
   const props = defineProps<{
     formMessage: string;
-    tableValue: Data;
   }>();
 
-  const emit = defineEmits<{
-    // 選択された日付
-    (event: 'setDate', date: InputData): void;
-    // 入力費用
-    (event: 'setInput', data: InputData): void;
-  }>();
+  // 日付の選択肢配列（年月の選択に連動）
+  const dayOptions = computed(() => {
+    const { year, month } = inputStore;
 
-  // 入力用リアクティブ変数
-  const inputValue = reactive<InputData>({ year: 0, month: 0, date: 0, category: 0, input: 0 });
-
-  // 日付の選択肢表示（年月の選択に連動）
-  const dates = computed(() => {
-    const { year, month } = inputValue;
     // 年月未入力チェック
     if (!year || !month) return [];
-
     // 日付配列取得
     const dateCount = new Date(year, month, 0).getDate();
     const list = [];
@@ -33,34 +27,17 @@
     return list;
   });
 
-  // 内訳・費用の初期化
-  const resetDetail = () => {
-    inputValue.category = 0;
-    inputValue.input = 0;
-  };
-
-  // propsのtableValueが変わったら入力欄に反映する
-  watch(
-    () => props.tableValue,
-    (v) => {
-      inputValue.year = v.year;
-      inputValue.month = v.month + 1;
-      inputValue.date = v.date;
-      resetDetail();
-    }
-  );
-
   // 月の選択変更 -> 選択済みの日が範囲外なら選び直しにする
-  watch(dates, (list) => {
-    if (!list.includes(inputValue.date)) inputValue.date = 0;
+  watch(dayOptions, (list) => {
+    if (!list.includes(inputStore.date)) inputStore.setInputDate(0);
   });
 
   // 日付の選択変更 -> 内訳・費用を初期化
   watch(
-    () => [inputValue.year, inputValue.month, inputValue.date],
-    () => {
-      resetDetail();
-      emit('setDate', { ...inputValue });
+    () => inputStore.date,
+    (date) => {
+      inputStore.setInputCategory(0);
+      inputStore.setInput(0);
     }
   );
 
@@ -69,37 +46,42 @@
     (category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0) || 0;
 
   watch(
-    () => inputValue.category,
+    () => inputStore.category,
     (category) => {
-      const value = props.tableValue;
-      inputValue.input = selectExpenseCategory(value, category);
+      const row = tableStore.searchRow(inputStore.year, inputStore.month, inputStore.date);
+      if (row) {
+        inputStore.setInput(selectExpenseCategory(row, category));
+      } else {
+        inputStore.setInput(0);
+      }
     }
   );
 
   // ボタン押下イベントハンドラー
   const submit = () => {
-    emit('setInput', { ...inputValue });
+    // 入力値登録
+    tableStore.setExpenseByForm(inputStore);
   };
 </script>
 
 <template>
   <div>
     <div>
-      <select v-model.number="inputValue.year">
+      <select v-model.number="inputStore.year">
         <option disabled value="0">年</option>
         <option>2023</option>
       </select>
       <span>/</span>
-      <select v-model.number="inputValue.month">
+      <select v-model.number="inputStore.month">
         <option disabled value="0">月</option>
         <option v-for="i in 12">{{ i }}</option>
       </select>
       <span>/</span>
-      <select v-model.number="inputValue.date">
+      <select v-model.number="inputStore.date">
         <option disabled value="0">日</option>
-        <option v-for="j in dates" :key="j">{{ j }}</option>
+        <option v-for="j in dayOptions" :key="j">{{ j }}</option>
       </select>
-      <select v-model.number="inputValue.category">
+      <select v-model.number="inputStore.category">
         <option disabled value="0">内訳</option>
         <option value="1">食費</option>
         <option value="2">固定費</option>
@@ -110,7 +92,7 @@
       <input
         type="number"
         class="h-8 px-1 border border-gray-500 rounded-sm w-1/4"
-        v-model="inputValue.input"
+        v-model="inputStore.input"
         placeholder="費用"
       />
       <button class="ml-3 py-1 px-2 bg-black text-white rounded-sm" @click.prevent="submit">追加</button>

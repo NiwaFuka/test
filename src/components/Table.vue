@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import type { Data } from '../types/Data';
+  import { useTableStore } from '@/stores/table';
+
+  const tableStore = useTableStore();
 
   const props = defineProps<{
     tableMessage: string;
     date: Date;
-    data: Data[];
   }>();
 
   // 表示行データ型
@@ -30,11 +32,13 @@
   };
 
   // 画面処理（propsの更新に連動）
-  const dates = computed(() =>
-    getAllday(props.date.getFullYear(), props.date.getMonth()).map((list, i) => {
-      const row = props.data.find(
-        (item) => item.year === list.getFullYear() && item.month === list.getMonth() && item.date === list.getDate()
-      );
+  const tableDisplay = computed(() => {
+    const year = props.date.getFullYear();
+    const month = props.date.getMonth();
+    const date = props.date.getDate();
+
+    return getAllday(year, month).map((list, i) => {
+      const row = tableStore.searchRow(year, month, date);
 
       return {
         key: i,
@@ -45,8 +49,8 @@
         expense1: row?.expense1 ?? 0,
         expense2: row?.expense2 ?? 0,
       };
-    })
-  );
+    });
+  });
 
   // 親コンポーネントへの出力メソッド
   const emit = defineEmits<{
@@ -81,7 +85,7 @@
         </thead>
         <tbody>
           <tr
-            v-for="i in dates"
+            v-for="i in tableDisplay"
             :key="i.key"
             :class="{ 'bg-red-100': i.dayName == '日', 'bg-blue-100': i.dayName == '土' }"
           >
