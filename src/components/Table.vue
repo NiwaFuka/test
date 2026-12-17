@@ -2,13 +2,12 @@
   import { computed } from 'vue';
   import type { Data } from '../types/Data';
   import { useTableStore } from '@/stores/table';
+  import { useInputStore } from '@/stores/input';
 
   const tableStore = useTableStore();
+  const inputStore = useInputStore();
 
-  const props = defineProps<{
-    tableMessage: string;
-    date: Date;
-  }>();
+  defineProps<{ tableMessage: string }>();
 
   // 表示行データ型
   type rowData = Data & { key: number; dayName: string };
@@ -31,20 +30,20 @@
     return weekItems[day];
   };
 
-  // 画面処理（propsの更新に連動）
+  // 画面処理（inputStoreの更新に連動）
   const tableDisplay = computed(() => {
-    const year = props.date.getFullYear();
-    const month = props.date.getMonth();
-    const date = props.date.getDate();
+    const year = inputStore.year;
+    const month = inputStore.month - 1;
 
     return getAllday(year, month).map((list, i) => {
+      const date = list.getDate();
       const row = tableStore.searchRow(year, month, date);
 
       return {
         key: i,
-        year: list.getFullYear(),
-        month: list.getMonth(),
-        date: list.getDate(),
+        year,
+        month,
+        date,
         dayName: getDayOfWeek(list),
         expense1: row?.expense1 ?? 0,
         expense2: row?.expense2 ?? 0,
@@ -52,21 +51,11 @@
     });
   });
 
-  // 親コンポーネントへの出力メソッド
-  const emit = defineEmits<{
-    (event: 'setDate', row: Data): void;
-  }>();
-
-  // 日付クリックイベントハンドラー
+  // 日付クリック処理
+  const emit = defineEmits(['click-date']);
   const onClickDate = (row: rowData) => {
-    const emitData: Data = {
-      year: row.year,
-      month: row.month,
-      date: row.date,
-      expense1: row.expense1,
-      expense2: row.expense2,
-    };
-    emit('setDate', emitData);
+    inputStore.setInputYMD(row.year, row.month + 1, row.date);
+    emit('click-date');
   };
 </script>
 

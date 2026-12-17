@@ -1,16 +1,13 @@
 <script setup lang="ts">
-  import { reactive, computed, watch } from 'vue';
+  import { computed, watch } from 'vue';
   import type { Data } from '@/types/Data';
-  import type { InputData } from '@/types/InputData';
   import { useTableStore } from '@/stores/table';
-  import { useInputStore } from '@/stores/date';
+  import { useInputStore } from '@/stores/input';
 
   const tableStore = useTableStore();
   const inputStore = useInputStore();
 
-  const props = defineProps<{
-    formMessage: string;
-  }>();
+  defineProps<{ formMessage: string }>();
 
   // 日付の選択肢配列（年月の選択に連動）
   const dayOptions = computed(() => {
@@ -33,22 +30,18 @@
   });
 
   // 日付の選択変更 -> 内訳・費用を初期化
-  watch(
-    () => inputStore.date,
-    (date) => {
-      inputStore.setInputCategory(0);
-      inputStore.setInput(0);
-    }
-  );
+  watch([() => inputStore.year, () => inputStore.month, () => inputStore.date], () => {
+    inputStore.setInit();
+  });
 
   // カテゴリ選択 -> 現在の費用を表示
   const selectExpenseCategory = (tableValue: Data, category: number) =>
-    (category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0) || 0;
+    category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0;
 
   watch(
     () => inputStore.category,
     (category) => {
-      const row = tableStore.searchRow(inputStore.year, inputStore.month, inputStore.date);
+      const row = tableStore.searchRow(inputStore.year, inputStore.month - 1, inputStore.date);
       if (row) {
         inputStore.setInput(selectExpenseCategory(row, category));
       } else {
@@ -59,8 +52,15 @@
 
   // ボタン押下イベントハンドラー
   const submit = () => {
+    const { date, category } = inputStore;
+    // 未入力チェック
+    if (!date || !category) {
+      alert('入力値が不正です。');
+      return;
+    }
     // 入力値登録
     tableStore.setExpenseByForm(inputStore);
+    alert('追加しました。');
   };
 </script>
 
