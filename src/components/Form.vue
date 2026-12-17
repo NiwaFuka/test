@@ -26,10 +26,8 @@
 
     // 日付配列取得
     const dateCount = new Date(year, month, 0).getDate();
-    const list = [];
-    for (let i = 0; i < dateCount; i++) {
-      list.push(i + 1);
-    }
+    const list = Array.from({ length: dateCount }, (_, i) => i + 1);
+
     return list;
   });
 
