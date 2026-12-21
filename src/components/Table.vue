@@ -83,7 +83,7 @@
           <tr
             v-for="i in dates"
             :key="i.key"
-            :class="{ 'bg-red-100': i.dayName == '日', 'bg-blue-100': i.dayName == '土' }"
+            :class="{ 'bg-red-100': i.dayName === '日', 'bg-blue-100': i.dayName === '土' }"
           >
             <td class="border">
               <button class="text-blue-800 underline" @click.prevent="onClickDate(i)">{{ i.date }}</button>
