@@ -55,6 +55,7 @@
   const emit = defineEmits(['click-date']);
   const onClickDate = (row: rowData) => {
     inputStore.setInputYMD(row.year, row.month + 1, row.date);
+    inputStore.resetInit();
     emit('click-date');
   };
 </script>

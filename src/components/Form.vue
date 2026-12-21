@@ -17,10 +17,8 @@
     if (!year || !month) return [];
     // 日付配列取得
     const dateCount = new Date(year, month, 0).getDate();
-    const list = [];
-    for (let i = 0; i < dateCount; i++) {
-      list.push(i + 1);
-    }
+    const list = Array.from({ length: dateCount }, (_, i) => i + 1);
+
     return list;
   });
 
@@ -31,22 +29,17 @@
 
   // 日付の選択変更 -> 内訳・費用を初期化
   watch([() => inputStore.year, () => inputStore.month, () => inputStore.date], () => {
-    inputStore.setInit();
+    inputStore.resetInit();
   });
 
   // カテゴリ選択 -> 現在の費用を表示
-  const selectExpenseCategory = (tableValue: Data, category: number) =>
-    category === 1 ? tableValue.expense1 : category === 2 ? tableValue.expense2 : 0;
+  const getCurrentExpense = (tableValue: Data) => (inputStore.getCategory ? tableValue[inputStore.getCategory] : 0);
 
   watch(
     () => inputStore.category,
-    (category) => {
+    () => {
       const row = tableStore.searchRow(inputStore.year, inputStore.month - 1, inputStore.date);
-      if (row) {
-        inputStore.setInput(selectExpenseCategory(row, category));
-      } else {
-        inputStore.setInput(0);
-      }
+      inputStore.setInput(row ? getCurrentExpense(row) : 0);
     }
   );
 

@@ -1,6 +1,7 @@
 import type { Data } from '@/types/Data';
 import type { InputData } from '@/types/InputData';
 import { defineStore } from 'pinia';
+import { useInputStore } from './input';
 
 export const useTableStore = defineStore('table', {
   state: () => ({
@@ -16,9 +17,13 @@ export const useTableStore = defineStore('table', {
   actions: {
     // Form入力値の反映
     setExpenseByForm(inputData: InputData) {
-      const { year, month, date, category, input } = inputData;
+      const { year, month, date, input } = inputData;
+      const inputStore = useInputStore();
+
       const row = this.searchRow(year, month - 1, date);
-      const key = category === 1 ? 'expense1' : 'expense2';
+      const key = inputStore.getCategory;
+      if (key === null) return;
+
       if (row) {
         row[key] = input;
       } else {
